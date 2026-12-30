@@ -12,7 +12,7 @@ const getMysqlConfig = () => {
     host: process.env.MYSQL_HOST || '192.168.1.84',
     port: parseInt(process.env.MYSQL_PORT || '3306', 10),
     user: process.env.MYSQL_USER || 'root',
-    password: process.env.MYSQL_PASSWORD || 'Amos1436',
+    password: process.env.MYSQL_PASSWORD,
     database: process.env.MYSQL_DATABASE || 'timequant_mailer',
     waitForConnections: true,
     connectionLimit: parseInt(process.env.MYSQL_POOL_SIZE || '10', 10),

@@ -75,10 +75,10 @@ Le serveur principal TimeQuant Platform (`timequant-platform`) communique automa
 ### Variables à renseigner dans `timequant-platform/.env` :
 ```env
 # URL du microservice de mailing TimeQuant
-MAILER_URL="http://localhost:3000"
+TQ_MAILER_URL="http://localhost:3000"
 
-# Jeton d'authentification Bearer partagé
-TQ_EMAIL_SERVICE_API_KEY="dev-secret-key"
+# Jeton Bearer : même valeur que TQ_EMAIL_SERVICE_API_KEY du service
+TQ_MAILER_API_KEY=""
 ```
 
 ### Événements Déclencheurs dans la Plateforme :
@@ -95,9 +95,10 @@ Le service peut être configuré soit via des variables d'environnement, soit dy
 | Variable | Description | Défaut |
 |---|---|---|
 | `PORT` | Port d'écoute de l'API | `3000` |
-| `TQ_EMAIL_SERVICE_API_KEY` | Jeton d'authentification (Bearer Token) pour sécuriser l'API | `dev-secret-key` |
+| `TQ_EMAIL_SERVICE_API_KEY` | Jeton d'authentification (Bearer Token) pour sécuriser l'API | obligatoire |
 | `ADMIN_USER` | Identifiant du tableau de bord administrateur | `admin` |
-| `ADMIN_PASSWORD` | Mot de passe du tableau de bord administrateur | `supersecret` |
+| `ADMIN_PASSWORD` | Mot de passe du tableau de bord administrateur | obligatoire |
+| `MYSQL_PASSWORD` | Mot de passe MySQL (peut être vide, mais doit être défini) | obligatoire |
 | `SMTP_HOST` | Hôte SMTP par défaut (surchargé par l'UI si configuré) | `mailhog` |
 | `SMTP_PORT` | Port SMTP par défaut | `1025` |
 

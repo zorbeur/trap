@@ -41,7 +41,7 @@ api.get('/metrics', async (req, res) => {
 });
 
 const authMiddleware = basicAuth({
-  users: { [process.env.ADMIN_USER || 'admin']: process.env.ADMIN_PASSWORD || 'timequant_admin_secret_2026' },
+  users: { [process.env.ADMIN_USER || 'admin']: process.env.ADMIN_PASSWORD },
   challenge: true,
 });
 
