@@ -28,7 +28,7 @@ class BrevoProvider {
           user: this.smtpUser,
           pass: this.smtpPass,
         },
-        tls: { rejectUnauthorized: false },
+        tls: { rejectUnauthorized: process.env.SMTP_ALLOW_SELF_SIGNED !== 'true' },
       });
     }
   }
@@ -53,7 +53,7 @@ class BrevoProvider {
           user: this.smtpUser,
           pass: this.smtpPass,
         },
-        tls: { rejectUnauthorized: false },
+        tls: { rejectUnauthorized: process.env.SMTP_ALLOW_SELF_SIGNED !== 'true' },
       });
     } else {
       this.transporter = null;

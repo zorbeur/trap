@@ -116,13 +116,23 @@ async function verifyOtp(email, code, purpose = 'verification') {
     };
   }
 
-  // 4. Compare hash
+  // 4. Spend one attempt first: parallel guesses cannot all read the same counter.
+  const [spent] = await pool.query(
+    'UPDATE otp_codes SET attempts_left = attempts_left - 1 WHERE id = ? AND attempts_left > 0 AND verified_at IS NULL;', [record.id]);
+  if (spent.affectedRows === 0) {
+    return {
+      valid: false,
+      error: 'Nombre maximal de tentatives dépassé. Veuillez demander un nouveau code.',
+      attemptsExceeded: true,
+    };
+  }
+
+  // 5. Compare hash
   const expectedHash = hashCode(normalizedEmail, submittedCode, purpose);
   if (crypto.timingSafeEqual(Buffer.from(expectedHash), Buffer.from(record.code_hash))) {
     // Correct! Mark as verified
-    await pool.query(`
-      UPDATE otp_codes SET verified_at = NOW() WHERE id = ?;
-    `, [record.id]);
+    const [used] = await pool.query('UPDATE otp_codes SET verified_at = NOW() WHERE id = ? AND verified_at IS NULL;', [record.id]);
+    if (used.affectedRows === 0) return { valid: false, error: 'Code introuvable ou déjà utilisé. Veuillez demander un nouveau code.' };
 
     logger.info(`[OTP] Verification SUCCESS for ${normalizedEmail} (purpose: ${purpose})`);
     return {
@@ -131,10 +141,7 @@ async function verifyOtp(email, code, purpose = 'verification') {
     };
   } else {
     // Incorrect! Decrement attempts left
-    const newAttempts = record.attempts_left - 1;
-    await pool.query(`
-      UPDATE otp_codes SET attempts_left = ? WHERE id = ?;
-    `, [newAttempts, record.id]);
+    const [[{ attempts_left: newAttempts }]] = await pool.query('SELECT attempts_left FROM otp_codes WHERE id = ?;', [record.id]);
 
     logger.warn(`[OTP] Verification FAILED for ${normalizedEmail} (${newAttempts} attempts left)`);
     return {

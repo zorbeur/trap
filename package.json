@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/e2e.test.js"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +15,6 @@
     "@bull-board/express": "^9.10.4",
     "axios": "^1.20.0",
     "bullmq": "^6.3.11",
-    "cors": "^2.8.6",
     "dotenv": "^18.0.6",
     "express": "^5.2.1",
     "express-basic-auth": "^1.2.1",

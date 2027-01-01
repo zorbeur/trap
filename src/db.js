@@ -9,10 +9,10 @@ let pool = null;
 
 const getMysqlConfig = () => {
   return {
-    host: process.env.MYSQL_HOST || '192.168.1.84',
+    host: process.env.MYSQL_HOST || '127.0.0.1',
     port: parseInt(process.env.MYSQL_PORT || '3306', 10),
     user: process.env.MYSQL_USER || 'root',
-    password: process.env.MYSQL_PASSWORD || 'Amos1436',
+    password: process.env.MYSQL_PASSWORD,
     database: process.env.MYSQL_DATABASE || 'timequant_mailer',
     waitForConnections: true,
     connectionLimit: parseInt(process.env.MYSQL_POOL_SIZE || '10', 10),
@@ -40,9 +40,9 @@ async function initDatabase() {
     logger.info(`[MySQL] Database '${cfg.database}' verified/created.`);
   } catch (err) {
     if (rootConn) await rootConn.end().catch(() => {});
-    // Fallback: try adjacent DHCP IP if LAN moved (e.g. 192.168.1.67 <-> 192.168.1.84)
-    if (cfg.host.startsWith('192.168.1.')) {
-      const candidates = ['192.168.1.67', '192.168.1.84', '192.168.1.83', '127.0.0.1'];
+    // Other addresses are tried only when listed explicitly: the password is sent to each one.
+    const candidates = (process.env.MYSQL_HOST_CANDIDATES || '').split(',').map((h) => h.trim()).filter(Boolean);
+    if (candidates.length) {
       let connected = false;
       for (const cand of candidates) {
         if (cand === cfg.host) continue;
