@@ -3,34 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TimeQuant • Mailer Engine Console</title>
+    <title>TimeQuant · E-mails</title>
     <style>
         :root {
-            --bg-base: #090d16;
-            --bg-surface: #0f172a;
-            --bg-card: #131d31;
-            --bg-card-hover: #17233c;
-            --bg-input: #090e1a;
-            --border: #1e293b;
-            --border-light: #2d3b55;
-            --border-focus: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --text-faint: #64748b;
-            --primary: #38bdf8;
-            --primary-glow: rgba(56, 189, 248, 0.25);
-            --success: #10b981;
-            --success-bg: rgba(16, 185, 129, 0.12);
-            --warning: #f59e0b;
-            --warning-bg: rgba(245, 158, 11, 0.12);
-            --danger: #ef4444;
-            --danger-bg: rgba(239, 68, 68, 0.12);
-            --info: #6366f1;
-            --info-bg: rgba(99, 102, 241, 0.12);
+            color-scheme: light;
+            --bg-base: #f6f7f9;
+            --bg-surface: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f3f6;
+            --bg-input: #f8f9fb;
+            --border: #e3e6eb;
+            --border-light: #cdd2da;
+            --border-focus: #2f5bd8;
+            --text-main: #14171d;
+            --text-muted: #545c6d;
+            --text-faint: #697183;
+            --primary: #2f5bd8;
+            --primary-glow: rgba(47, 91, 216, 0.09);
+            --success: #17784f;
+            --success-bg: rgba(23, 120, 79, 0.10);
+            --warning: #93600a;
+            --warning-bg: rgba(147, 96, 10, 0.11);
+            --danger: #b42b3a;
+            --danger-bg: rgba(180, 43, 58, 0.09);
+            --info: #2f5bd8;
+            --info-bg: rgba(47, 91, 216, 0.09);
             --radius-sm: 6px;
             --radius-md: 10px;
             --radius-lg: 14px;
             --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        @media (prefers-color-scheme: dark) {
+        :root {
+            color-scheme: dark;
+            --bg-base: #0e1013;
+            --bg-surface: #15181d;
+            --bg-card: #15181d;
+            --bg-card-hover: #1c2027;
+            --bg-input: #111317;
+            --border: #252a33;
+            --border-light: #353c48;
+            --border-focus: #7d9cff;
+            --text-main: #e8eaee;
+            --text-muted: #a4abb8;
+            --text-faint: #858d9c;
+            --primary: #7d9cff;
+            --primary-glow: rgba(125, 156, 255, 0.13);
+            --success: #4cc38a;
+            --success-bg: rgba(76, 195, 138, 0.12);
+            --warning: #e0a84a;
+            --warning-bg: rgba(224, 168, 74, 0.12);
+            --danger: #f0717d;
+            --danger-bg: rgba(240, 113, 125, 0.12);
+            --info: #7d9cff;
+            --info-bg: rgba(125, 156, 255, 0.13);
+        }
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,7 +73,7 @@
 
         /* Top Bar */
         .topbar {
-            background: rgba(15, 23, 42, 0.95);
+            background: var(--bg-surface);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
             padding: 14px 28px;
@@ -67,13 +94,12 @@
         .brand-icon {
             width: 36px;
             height: 36px;
-            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            background: var(--primary);
             border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 20px var(--primary-glow);
-            color: #031124;
+            color: #ffffff;
             font-weight: 800;
             font-size: 18px;
         }
@@ -123,7 +149,6 @@
             height: 8px;
             border-radius: 50%;
             background: var(--success);
-            box-shadow: 0 0 8px var(--success);
             animation: pulse-dot 2s infinite;
         }
 
@@ -150,7 +175,6 @@
         .btn-link:hover {
             background: var(--bg-card-hover);
             border-color: var(--primary);
-            box-shadow: 0 0 10px var(--primary-glow);
         }
 
         /* Layout Container */
@@ -491,13 +515,12 @@
 
         .btn-primary {
             background: var(--primary);
-            color: #031124;
+            color: #ffffff;
             border-color: var(--primary);
         }
 
         .btn-primary:hover {
-            background: #7dd3fc;
-            box-shadow: 0 0 12px var(--primary-glow);
+            background: var(--primary);
         }
 
         .btn-secondary {
@@ -554,7 +577,6 @@
         .strategy-card.selected {
             border-color: var(--primary);
             background: rgba(56, 189, 248, 0.05);
-            box-shadow: 0 0 14px var(--primary-glow);
         }
 
         .strategy-card input[type="radio"] {
@@ -672,7 +694,6 @@
 
         .input-text:focus, .select-input:focus {
             border-color: var(--border-focus);
-            box-shadow: 0 0 8px var(--primary-glow);
         }
 
         .table-wrap {
@@ -880,7 +901,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
             padding: 14px;
-            color: #e2e8f0;
+            color: var(--text-main);
             font-family: var(--font-mono);
             font-size: 12.5px;
             line-height: 1.5;
@@ -923,6 +944,7 @@
             border-color: var(--primary);
             background: var(--primary-glow);
         }
+        @media (prefers-color-scheme: dark) { .btn-primary { color: #0c1020; } }
     </style>
 </head>
 <body>
@@ -933,8 +955,7 @@
             <div class="brand-icon">TQ</div>
             <div>
                 <div class="brand-title">
-                    TimeQuant Mailer Console
-                    <span class="brand-badge">Multi-Provider Engine</span>
+                    TimeQuant Mailer
                 </div>
             </div>
         </div>
@@ -1002,7 +1023,7 @@
         <nav class="nav-tabs">
             <button class="tab-btn active" onclick="switchTab('tab-providers')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                Fournisseurs (Providers)
+                Fournisseurs
                 <span class="tab-counter" id="providersCount">8</span>
             </button>
             <button class="tab-btn" onclick="switchTab('tab-routing')">
@@ -1023,7 +1044,7 @@
         <div id="tab-providers" class="tab-pane active">
             <div class="section-header">
                 <div>
-                    <h2 class="section-title">Gestion des 8 Fournisseurs Agrégués</h2>
+                    <h2 class="section-title">Fournisseurs</h2>
                     <p class="section-subtitle">Activez, configurez et testez en direct chaque fournisseur d'expédition sans redémarrage.</p>
                 </div>
             </div>
@@ -1036,7 +1057,7 @@
         <div id="tab-routing" class="tab-pane">
             <div class="section-header">
                 <div>
-                    <h2 class="section-title">Politique de Routage & Tolérance aux Pannes</h2>
+                    <h2 class="section-title">Routage</h2>
                     <p class="section-subtitle">Définissez la stratégie globale et l'ordre de priorité dans lequel TimeQuant bascule en cas d'indisponibilité.</p>
                 </div>
                 <button class="btn btn-primary" onclick="saveRoutingConfig()">
@@ -1095,7 +1116,7 @@
         <div id="tab-logs" class="tab-pane">
             <div class="section-header">
                 <div>
-                    <h2 class="section-title">Journal d'Expédition & Traçabilité</h2>
+                    <h2 class="section-title">Envois</h2>
                     <p class="section-subtitle">Consultez chaque email envoyé, son statut de délivrance et le fournisseur utilisé.</p>
                 </div>
             </div>
@@ -1147,7 +1168,7 @@
         <div id="tab-templates" class="tab-pane">
             <div class="section-header">
                 <div>
-                    <h2 class="section-title">Gabarits d'Emails Transactionnels</h2>
+                    <h2 class="section-title">Gabarits</h2>
                     <p class="section-subtitle">Personnalisez le HTML des messages envoyés aux utilisateurs et prévisualisez le rendu en direct.</p>
                 </div>
                 <div style="display: flex; gap: 8px;">
@@ -1187,7 +1208,7 @@
                     <textarea id="templateEditor" class="code-area" placeholder="Sélectionnez un gabarit pour afficher son code source HTML..." disabled oninput="updateLivePreview()"></textarea>
                 </div>
                 <div>
-                    <iframe id="templatePreviewIframe" class="preview-iframe" title="Aperçu du gabarit"></iframe>
+                    <iframe sandbox="allow-same-origin" id="templatePreviewIframe" class="preview-iframe" title="Aperçu du gabarit"></iframe>
                 </div>
             </div>
         </div>
@@ -1283,6 +1304,10 @@
             hpc_job_status: ['{{job_name}}', '{{cluster_id}}', '{{status}}'],
         };
 
+        // Everything inserted as HTML goes through esc(): names, errors and metadata come from callers.
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        let currentLogs = [];
+
         // Tab Switching
         function switchTab(tabId) {
             document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
@@ -1305,7 +1330,7 @@
             toast.className = `toast ${type}`;
             toast.innerHTML = `
                 <span>${type === 'success' ? '✓' : '⚠'}</span>
-                <span>${message}</span>
+                <span>${esc(message)}</span>
             `;
             container.appendChild(toast);
             setTimeout(() => {
@@ -1324,7 +1349,7 @@
                 if (data.stats) {
                     document.getElementById('statTotalEmails').textContent = data.stats.total.toLocaleString();
                     const rateBadge = document.getElementById('statDeliveryRate');
-                    rateBadge.textContent = `${data.stats.deliveryRate}% Livrés`;
+                    rateBadge.textContent = data.stats.deliveryRate === null ? 'Aucun envoi' : `${data.stats.deliveryRate}% Livrés`;
                     rateBadge.className = `badge-rate ${data.stats.deliveryRate >= 95 ? 'good' : (data.stats.deliveryRate >= 80 ? 'warn' : 'bad')}`;
                     document.getElementById('statFailed').textContent = data.stats.failed.toLocaleString();
                 }
@@ -1379,10 +1404,10 @@
                         <div class="card-top">
                             <div class="provider-name-cluster">
                                 <div class="provider-title">
-                                    ${p.name}
-                                    ${p.website ? `<a href="${p.website}" target="_blank" style="color: var(--text-faint);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a>` : ''}
+                                    ${esc(p.name)}
+                                    ${p.website ? `<a href="${esc(p.website)}" target="_blank" style="color: var(--text-faint);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a>` : ''}
                                 </div>
-                                <span class="provider-type-tag">${p.type}</span>
+                                <span class="provider-type-tag">${esc(p.type)}</span>
                             </div>
                             <span class="provider-rank-pill">Rang #${p.priorityRank}</span>
                         </div>
@@ -1392,7 +1417,7 @@
                             <span>${healthLabel}</span>
                         </div>
 
-                        <div class="provider-desc">${p.description}</div>
+                        <div class="provider-desc">${esc(p.description)}</div>
 
                         <div class="provider-metrics-row">
                             <div class="metric-cell">
@@ -1412,16 +1437,16 @@
 
                     <div class="card-actions">
                         <label class="toggle-wrap">
-                            <input type="checkbox" class="toggle-input" ${p.enabled ? 'checked' : ''} onchange="toggleProviderState('${p.id}', this.checked)">
+                            <input type="checkbox" class="toggle-input" ${p.enabled ? 'checked' : ''} onchange="toggleProviderState('${esc(p.id)}', this.checked)">
                             <div class="toggle-switch"></div>
                             <span>${p.enabled ? 'Activé' : 'Inactif'}</span>
                         </label>
 
-                        <button class="btn btn-secondary btn-sm" onclick="openTestModal('${p.id}')">
+                        <button class="btn btn-secondary btn-sm" onclick="openTestModal('${esc(p.id)}')">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                             Tester
                         </button>
-                        <button class="btn btn-primary btn-sm" onclick="openConfigModal('${p.id}')">
+                        <button class="btn btn-primary btn-sm" onclick="openConfigModal('${esc(p.id)}')">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                             Configurer
                         </button>
@@ -1457,7 +1482,7 @@
             const p = currentProviders.find(x => x.id === providerId);
             if (!p) return;
 
-            document.getElementById('modalProviderTitle').textContent = `Paramètres : ${p.name}`;
+            document.getElementById('modalProviderTitle').textContent = `Paramètres : ${esc(p.name)}`;
             const body = document.getElementById('modalProviderBody');
             body.innerHTML = '';
 
@@ -1482,21 +1507,21 @@
                 if (f.type === 'checkbox') {
                     grp.innerHTML = `
                         <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                            <input type="checkbox" id="cfg_${f.name}" ${currentVal ? 'checked' : ''}>
-                            <span>${f.label}</span>
+                            <input type="checkbox" id="cfg_${esc(f.name)}" ${currentVal ? 'checked' : ''}>
+                            <span>${esc(f.label)}</span>
                         </label>
                     `;
                 } else if (f.type === 'select') {
                     grp.innerHTML = `
-                        <label class="form-label" for="cfg_${f.name}">${f.label}</label>
-                        <select id="cfg_${f.name}" class="select-input">
-                            ${(f.options || []).map(opt => `<option value="${opt}" ${opt === currentVal ? 'selected' : ''}>${opt.toUpperCase()}</option>`).join('')}
+                        <label class="form-label" for="cfg_${esc(f.name)}">${esc(f.label)}</label>
+                        <select id="cfg_${esc(f.name)}" class="select-input">
+                            ${(f.options || []).map(opt => `<option value="${esc(opt)}" ${opt === currentVal ? 'selected' : ''}>${esc(opt.toUpperCase())}</option>`).join('')}
                         </select>
                     `;
                 } else {
                     grp.innerHTML = `
-                        <label class="form-label" for="cfg_${f.name}">${f.label}</label>
-                        <input type="${f.type}" id="cfg_${f.name}" class="input-text" value="${currentVal}" placeholder="${f.placeholder || ''}">
+                        <label class="form-label" for="cfg_${esc(f.name)}">${esc(f.label)}</label>
+                        <input type="${esc(f.type)}" id="cfg_${esc(f.name)}" class="input-text" value="${esc(currentVal)}" placeholder="${esc(f.placeholder || '')}">
                     `;
                 }
                 body.appendChild(grp);
@@ -1520,7 +1545,7 @@
             };
 
             p.fields.forEach(f => {
-                const el = document.getElementById(`cfg_${f.name}`);
+                const el = document.getElementById(`cfg_${esc(f.name)}`);
                 if (el) {
                     if (f.type === 'checkbox') {
                         payload[f.name] = el.checked;
@@ -1540,7 +1565,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(`Configuration de '${p.name}' mise à jour et persistée.`);
+                    showToast(`Configuration de '${esc(p.name)}' mise à jour et persistée.`);
                     closeConfigModal();
                     loadProviders();
                     loadOverview();
@@ -1596,8 +1621,8 @@
                     resultBox.style.color = 'var(--success)';
                     resultBox.innerHTML = `
                         <strong>✓ Test réussi avec succès !</strong><br>
-                        Latence : ${data.latency_ms} ms<br>
-                        ID Message amont : <code style="font-family: var(--font-mono);">${data.messageId}</code>
+                        Latence : ${esc(data.latency_ms)} ms<br>
+                        ID Message amont : <code style="font-family: var(--font-mono);">${esc(data.messageId)}</code>
                     `;
                     showToast(`Email test expédié avec succès via ${testingProviderId} !`);
                     loadProviders();
@@ -1607,7 +1632,7 @@
                     resultBox.style.color = 'var(--danger)';
                     resultBox.innerHTML = `
                         <strong>✕ Échec de la livraison :</strong><br>
-                        ${data.error || 'Erreur inconnue'}
+                        ${esc(data.error || 'Erreur inconnue')}
                     `;
                 }
             } catch (err) {
@@ -1645,8 +1670,8 @@
                     <div class="order-item-left">
                         <div class="order-num">${idx + 1}</div>
                         <div>
-                            <div class="order-item-title">${p ? p.name : id}</div>
-                            <div style="font-size: 11px; color: var(--text-faint);">${p ? (p.enabled ? '🟢 Prêt' : '⚪ Inactif') : ''}</div>
+                            <div class="order-item-title">${esc(p ? p.name : id)}</div>
+                            <div style="font-size: 11px; color: var(--text-faint);">${p ? (p.enabled ? 'Prêt' : 'Inactif') : ''}</div>
                         </div>
                     </div>
                     <div class="order-btns">
@@ -1719,23 +1744,24 @@
                 }
 
                 tbody.innerHTML = '';
+                currentLogs = data.items;
                 data.items.forEach(log => {
                     const tr = document.createElement('tr');
                     const dateFormatted = new Date(log.created_at).toLocaleString();
                     tr.innerHTML = `
                         <td style="color: var(--text-faint); font-family: var(--font-mono); font-size: 12px;">${dateFormatted}</td>
                         <td>
-                            <div style="font-weight: 600;">${log.recipient_email}</div>
-                            <div style="font-size: 11px; color: var(--text-faint);">${log.recipient_name || ''}</div>
+                            <div style="font-weight: 600;">${esc(log.recipient_email)}</div>
+                            <div style="font-size: 11px; color: var(--text-faint);">${esc(log.recipient_name || '')}</div>
                         </td>
-                        <td><code style="font-family: var(--font-mono); font-size: 12px; color: var(--primary);">${log.template_id}</code></td>
-                        <td><span class="badge-status ${log.status}">${log.status}</span></td>
-                        <td><span style="font-weight: 600;">${log.provider_used || '—'}</span></td>
-                        <td>${log.attempts || 1}</td>
+                        <td><code style="font-family: var(--font-mono); font-size: 12px; color: var(--primary);">${esc(log.template_id)}</code></td>
+                        <td><span class="badge-status ${esc(log.status)}">${esc(log.status)}</span></td>
+                        <td><span style="font-weight: 600;">${esc(log.provider_used || '—')}</span></td>
+                        <td>${esc(log.attempts || 1)}</td>
                         <td>
                             <div style="display: flex; gap: 6px;">
-                                <button class="btn btn-secondary btn-sm" onclick='showLogDetail(${JSON.stringify(log).replace(/'/g, "&#39;")})'>Détails</button>
-                                ${log.status === 'failed' ? `<button class="btn btn-primary btn-sm" onclick="retryEmail('${log.id}')">Relancer</button>` : ''}
+                                <button class="btn btn-secondary btn-sm" onclick="showLogDetail(currentLogs[${data.items.indexOf(log)}])">Détails</button>
+                                ${log.status === 'failed' ? `<button class="btn btn-primary btn-sm" onclick="retryEmail('${esc(log.id)}')">Relancer</button>` : ''}
                             </div>
                         </td>
                     `;
@@ -1775,18 +1801,18 @@
             const body = document.getElementById('logDetailBody');
             body.innerHTML = `
                 <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
-                    <div><strong>ID Message :</strong> <code style="font-family: var(--font-mono);">${log.id}</code></div>
-                    <div><strong>Clé d'Idempotence :</strong> <code style="font-family: var(--font-mono);">${log.idempotency_key || 'N/A'}</code></div>
-                    <div><strong>Destinataire :</strong> ${log.recipient_email} (${log.recipient_name || 'Sans nom'})</div>
-                    <div><strong>Gabarit utilisé :</strong> ${log.template_id}</div>
-                    <div><strong>Statut :</strong> <span class="badge-status ${log.status}">${log.status}</span></div>
-                    <div><strong>Fournisseur d'expédition :</strong> ${log.provider_used || 'Aucun (en file)'}</div>
-                    <div><strong>Message ID Upstream :</strong> <code>${log.message_id || 'N/A'}</code></div>
-                    <div><strong>Nombre de tentatives :</strong> ${log.attempts || 1}</div>
-                    ${log.error_message ? `<div style="background: var(--danger-bg); color: var(--danger); padding: 12px; border-radius: var(--radius-sm);"><strong>Erreur signalée :</strong><br>${log.error_message}</div>` : ''}
+                    <div><strong>ID Message :</strong> <code style="font-family: var(--font-mono);">${esc(log.id)}</code></div>
+                    <div><strong>Clé d'Idempotence :</strong> <code style="font-family: var(--font-mono);">${esc(log.idempotency_key || 'N/A')}</code></div>
+                    <div><strong>Destinataire :</strong> ${esc(log.recipient_email)} (${esc(log.recipient_name || 'Sans nom')})</div>
+                    <div><strong>Gabarit utilisé :</strong> ${esc(log.template_id)}</div>
+                    <div><strong>Statut :</strong> <span class="badge-status ${esc(log.status)}">${esc(log.status)}</span></div>
+                    <div><strong>Fournisseur d'expédition :</strong> ${esc(log.provider_used || 'Aucun (en file)')}</div>
+                    <div><strong>Message ID Upstream :</strong> <code>${esc(log.message_id || 'N/A')}</code></div>
+                    <div><strong>Nombre de tentatives :</strong> ${esc(log.attempts || 1)}</div>
+                    ${log.error_message ? `<div style="background: var(--danger-bg); color: var(--danger); padding: 12px; border-radius: var(--radius-sm);"><strong>Erreur signalée :</strong><br>${esc(log.error_message)}</div>` : ''}
                     <div>
                         <strong>Métadonnées & Payload variables :</strong>
-                        <pre style="background: var(--bg-input); padding: 12px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px; overflow-x: auto; max-height: 200px; margin-top: 4px;">${JSON.stringify(typeof log.metadata_json === 'string' ? JSON.parse(log.metadata_json) : (log.metadata_json || {}), null, 2)}</pre>
+                        <pre style="background: var(--bg-input); padding: 12px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px; overflow-x: auto; max-height: 200px; margin-top: 4px;">${esc(JSON.stringify(typeof log.metadata_json === 'string' ? JSON.parse(log.metadata_json) : (log.metadata_json || {}), null, 2))}</pre>
                     </div>
                 </div>
             `;
