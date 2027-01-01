@@ -73,21 +73,22 @@ const processJob = async (job) => {
     const errMsg = error.message || String(error);
     logger.error({ err: error }, `[Worker] Job ${job.id} failed delivery: ${errMsg}`);
 
-    // Update MySQL status to 'failed'
+    // "failed" only once no attempt is left; until then the message is still queued.
+    const final = (job.attemptsMade || 0) + 1 >= (job.opts.attempts || 1);
     if (emailRecordId) {
       try {
         await pool.query(`
           UPDATE emails
-          SET status = "failed", error_message = ?, attempts = ?
+          SET status = ?, error_message = ?, attempts = ?
           WHERE id = ?;
-        `, [errMsg.slice(0, 1000), (job.attemptsMade || 0) + 1, emailRecordId]);
+        `, [final ? 'failed' : 'queued', errMsg.slice(0, 1000), (job.attemptsMade || 0) + 1, emailRecordId]);
       } catch (e) {
         logger.debug({ err: e }, '[Worker] Could not update email status to failed');
       }
     }
 
     // Increment fail metric
-    metrics.emailsFailedCounter.inc();
+    if (final) metrics.emailsFailedCounter.inc();
     throw error; // Let BullMQ handle retries
   }
 };

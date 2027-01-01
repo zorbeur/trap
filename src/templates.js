@@ -27,6 +27,10 @@ const renderTemplate = (templateId, data) => {
   });
 };
 
+const templateExists = (id) => /^[a-zA-Z0-9_]+$/.test(id) && id !== 'admin_settings'
+  && [customTemplatesDir, defaultTemplatesDir].some((dir) => fs.existsSync(path.join(dir, `${id}.html`)));
+
 module.exports = {
+  templateExists,
   renderTemplate,
 };

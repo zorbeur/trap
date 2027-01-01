@@ -6,13 +6,13 @@ const EMAIL_QUEUE_NAME = 'timequant_email_queue';
 const emailQueue = new Queue(EMAIL_QUEUE_NAME, {
   connection,
   defaultJobOptions: {
-    attempts: 5,
+    attempts: parseInt(process.env.MAILER_MAX_ATTEMPTS || '5', 10),
     backoff: {
       type: 'exponential',
-      delay: 60000, // 1 minute
+      delay: parseInt(process.env.MAILER_RETRY_DELAY_MS || '60000', 10),
     },
     removeOnComplete: true,
-    removeOnFail: false, // Keep failed jobs for the Dead Letter Queue behavior
+    removeOnFail: { age: 7 * 24 * 3600, count: 1000 }, // dead letters, bounded: they carry attachments
   },
 });
 

@@ -22,7 +22,7 @@ class GenericSmtpProvider {
         port: this.port,
         secure: this.secure,
         auth: (this.user && this.pass) ? { user: this.user, pass: this.pass } : undefined,
-        tls: { rejectUnauthorized: false },
+        tls: { rejectUnauthorized: process.env.SMTP_ALLOW_SELF_SIGNED !== 'true' },
       });
     }
   }
@@ -43,7 +43,7 @@ class GenericSmtpProvider {
         port: this.port,
         secure: this.secure,
         auth: (this.user && this.pass) ? { user: this.user, pass: this.pass } : undefined,
-        tls: { rejectUnauthorized: false },
+        tls: { rejectUnauthorized: process.env.SMTP_ALLOW_SELF_SIGNED !== 'true' },
       });
     } else {
       this.transporter = null;

@@ -1,5 +1,5 @@
 const express = require('express');
-const cors = require('cors');
+const crypto = require('crypto');
 const helmet = require('helmet');
 const { v4: uuidv4 } = require('uuid');
 const basicAuth = require('express-basic-auth');
@@ -15,6 +15,7 @@ const metrics = require('./metrics');
 const { getPool } = require('./db');
 const { generateOtp, verifyOtp, OTP_EXPIRE_MINUTES } = require('./otp');
 const providerManager = require('./providers');
+const { templateExists } = require('./templates');
 const path = require('path');
 const fs = require('fs');
 
@@ -31,7 +32,6 @@ createBullBoard({
 api.use(helmet({
   contentSecurityPolicy: false,
 }));
-api.use(cors());
 api.use(express.json({ limit: '20mb' })); // Allow up to 20mb for base64 attachments
 
 // Prometheus Metrics Route
@@ -44,6 +44,17 @@ const authMiddleware = basicAuth({
   users: { [process.env.ADMIN_USER || 'admin']: process.env.ADMIN_PASSWORD },
   challenge: true,
 });
+
+// The browser replays Basic credentials: refuse state changes coming from another site.
+const sameOriginOnly = (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const site = req.headers['sec-fetch-site'];
+  const origin = req.headers.origin;
+  const foreign = site === 'cross-site' || site === 'same-site'
+    || (origin && URL.parse(origin)?.host !== req.headers.host);
+  return foreign ? res.status(403).json({ error: 'Cross-site request refused' }) : next();
+};
+api.use('/admin', sameOriginOnly);
 
 // Mount Bull Board UI with Basic Auth protection
 api.use('/admin/queues', authMiddleware, serverAdapter.getRouter());
@@ -75,7 +86,7 @@ api.get('/admin/api/overview', authMiddleware, async (req, res) => {
     const stats = statsRows[0] || { total: 0, delivered: 0, queued: 0, sending: 0, failed: 0 };
     const deliveredCount = Number(stats.delivered) || 0;
     const totalCount = Number(stats.total) || 0;
-    const deliveryRate = totalCount > 0 ? Math.round((deliveredCount / totalCount) * 100) : 100;
+    const deliveryRate = totalCount > 0 ? Math.round((deliveredCount / totalCount) * 100) : null;
 
     let counts = { wait: 0, active: 0, delayed: 0, completed: 0, failed: 0 };
     try {
@@ -240,26 +251,15 @@ api.post('/admin/api/logs/:id/retry', authMiddleware, async (req, res) => {
     if (rows.length === 0) return res.status(404).json({ error: 'Email non trouvé' });
 
     const item = rows[0];
+    if (item.id.startsWith('msg_otp_')) {
+      return res.status(409).json({ error: 'Un code à usage unique ne se relance pas : demandez-en un nouveau.' });
+    }
+    const job = await emailQueue.getJob(item.id);
+    if (!job || !(await job.isFailed())) {
+      return res.status(409).json({ error: "Envoi d'origine indisponible (non échoué ou purgé) : renvoyez la demande." });
+    }
     await pool.query('UPDATE emails SET status = "queued", attempts = 0, error_message = NULL WHERE id = ?;', [item.id]);
-
-    let metadata = {};
-    try {
-      metadata = typeof item.metadata_json === 'string' ? JSON.parse(item.metadata_json) : (item.metadata_json || {});
-    } catch (_) {}
-
-    await emailQueue.add(item.id, {
-      messageId: item.id,
-      payload: {
-        id: item.id,
-        to: { email: item.recipient_email, name: item.recipient_name },
-        template_id: item.template_id,
-        template_data: metadata,
-        priority: 'high',
-      },
-    }, {
-      jobId: `${item.id}_retry_${Date.now()}`,
-      priority: 1,
-    });
+    await job.retry('failed', { resetAttemptsMade: true });
 
     res.json({ success: true, message: 'Email réinséré dans la file de traitement.' });
   } catch (err) {
@@ -369,8 +369,8 @@ const authenticate = (req, res, next) => {
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Unauthorized: Missing or invalid token' });
   }
-  const token = authHeader.split(' ')[1];
-  if (token !== config.emailServiceApiKey) {
+  const digest = (s) => crypto.createHash('sha256').update(String(s)).digest();
+  if (!crypto.timingSafeEqual(digest(authHeader.slice(7)), digest(config.emailServiceApiKey))) {
     return res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
   next();
@@ -418,6 +418,10 @@ api.post(['/v1/emails/send-templated', '/v1/send-templated'], authenticate, asyn
     // 2. Validate payload
     const parsedBody = SendTemplatedEmailSchema.parse(req.body);
 
+    if (!templateExists(parsedBody.template_id)) {
+      return res.status(400).json({ error: 'Validation Error', details: [{ path: ['template_id'], message: 'Unknown template' }] });
+    }
+
     // Optional duration filter (default 0s, skips only if explicitly set in env)
     const minWallTime = parseInt(process.env.MIN_SIMULATION_DURATION_S || '0', 10);
     if (parsedBody.template_id === 'simulation_completed' && minWallTime > 0) {
@@ -452,7 +456,8 @@ api.post(['/v1/emails/send-templated', '/v1/send-templated'], authenticate, asyn
     const createdAt = new Date().toISOString();
 
     // 4. Persist immediately into MySQL 'emails' table (status: 'queued')
-    await pool.query(`
+    try {
+      await pool.query(`
       INSERT INTO emails (id, idempotency_key, recipient_email, recipient_name, template_id, status, metadata_json)
       VALUES (?, ?, ?, ?, ?, 'queued', ?);
     `, [
@@ -463,6 +468,11 @@ api.post(['/v1/emails/send-templated', '/v1/send-templated'], authenticate, asyn
       parsedBody.template_id,
       JSON.stringify(parsedBody.metadata || {}),
     ]);
+    } catch (err) {
+      if (err.code !== 'ER_DUP_ENTRY') throw err;
+      const [[row]] = await pool.query('SELECT id, status FROM emails WHERE idempotency_key = ?;', [idempotencyKey]);
+      return res.status(202).json({ status: row.status, message_id: row.id, idempotency_key: idempotencyKey, cached: true });
+    }
 
     // Prepare response
     const responsePayload = {
@@ -476,20 +486,26 @@ api.post(['/v1/emails/send-templated', '/v1/send-templated'], authenticate, asyn
 
     // 5. Enqueue job into BullMQ
     parsedBody.id = messageId; // attach database id so worker updates this exact row
-    await emailQueue.add(messageId, {
-      messageId,
-      payload: parsedBody,
-    }, {
-      jobId: messageId,
-      priority: parsedBody.priority === 'high' ? 1 : (parsedBody.priority === 'low' ? 5 : 3),
-    });
+    try {
+      await emailQueue.add(messageId, {
+        messageId,
+        payload: parsedBody,
+      }, {
+        jobId: messageId,
+        priority: parsedBody.priority === 'high' ? 1 : (parsedBody.priority === 'low' ? 5 : 3),
+      });
+    } catch (err) {
+      // Without a job the row would stay "queued" for ever and swallow every retry of this key.
+      await pool.query('DELETE FROM emails WHERE id = ?;', [messageId]);
+      throw err;
+    }
 
     metrics.emailsQueuedCounter.inc();
     return res.status(202).json(responsePayload);
 
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({ error: 'Validation Error', details: error.errors });
+      return res.status(400).json({ error: 'Validation Error', details: error.issues });
     }
     if (error.type === 'entity.too.large') {
       return res.status(413).json({ error: 'Payload Too Large' });
@@ -554,6 +570,7 @@ api.post('/v1/otp/generate-and-send', authenticate, async (req, res) => {
     }, {
       jobId: messageId,
       priority: 1, // highest priority
+      removeOnFail: { age: 600 }, // the job holds the code in clear text
     });
 
     return res.status(202).json({
@@ -574,7 +591,7 @@ api.post('/v1/otp/generate-and-send', authenticate, async (req, res) => {
       });
     }
     if (error.name === 'ZodError') {
-      return res.status(400).json({ error: 'Validation Error', details: error.errors });
+      return res.status(400).json({ error: 'Validation Error', details: error.issues });
     }
     logger.error({ err: error }, '[API] OTP generation failed');
     return res.status(500).json({ error: error.message || 'Internal Server Error' });
@@ -592,7 +609,7 @@ api.post('/v1/otp/verify', authenticate, async (req, res) => {
     return res.json(result);
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({ error: 'Validation Error', details: error.errors });
+      return res.status(400).json({ error: 'Validation Error', details: error.issues });
     }
     logger.error({ err: error }, '[API] OTP verification error');
     return res.status(500).json({ error: error.message || 'Internal Server Error' });
@@ -676,6 +693,14 @@ api.get('/v1/health', async (req, res) => {
       error: err.message,
     });
   }
+});
+
+// Malformed or oversized bodies answer in JSON like every other error.
+api.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || 500;
+  if (status >= 500) logger.error({ err }, 'Unhandled error');
+  res.status(status).json({ error: status === 413 ? 'Payload Too Large' : status < 500 ? 'Invalid request body' : 'Internal Server Error' });
 });
 
 module.exports = api;
